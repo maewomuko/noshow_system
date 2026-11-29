@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>門診預約系統 作品理解手冊（第 2 版）</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-size: 10.3pt; line-height: 1.62; color: #1f2937; margin: 0; }
+svg text { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+h1 { font-size: 24pt; color: #173b5c; margin: 0 0 2pt; }
+.subtitle { color: #4b5563; margin-bottom: 10pt; }
+.chap { background: #173b5c; color: #fff; font-size: 15pt; font-weight: bold; padding: 7pt 12pt; border-radius: 4px; margin: 0 0 10pt; break-before: page; break-after: avoid; }
+.chap.cont { break-before: auto; margin-top: 16pt; }
+h3 { font-size: 12pt; color: #1e4f7a; margin: 12pt 0 5pt; break-after: avoid; }
+p { margin: 5pt 0; }
+ul, ol { margin: 4pt 0 6pt; padding-left: 20pt; }
+li { margin: 2pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 9pt; font-size: 9.4pt; break-inside: avoid; }
+th { background: #e3edf6; color: #173b5c; font-weight: bold; }
+th, td { border: 1px solid #c7d3e0; padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+tr:nth-child(even) td { background: #f7f9fc; }
+code { font-family: Consolas, "Microsoft JhengHei", monospace; font-size: 9pt; background: #eef2f6; padding: 0 2.5pt; border-radius: 2px; }
+.box { padding: 7pt 11pt; border-radius: 4px; margin: 8pt 0; break-inside: avoid; }
+.lead { background: #eef4fa; border-left: 5px solid #173b5c; font-size: 11pt; }
+.analogy { background: #eef7ef; border-left: 5px solid #3FA35B; }
+.note { background: #eef8f7; border-left: 5px solid #36B6AC; }
+.warn { background: #fdf6e7; border-left: 5px solid #D9A441; }
+.say { border: 1.5px dashed #6b8cae; background: #f4f7fb; border-radius: 6px; }
+.say b:first-child { color: #173b5c; }
+.v2 { display: inline-block; background: #D9A441; color: #fff; font-size: 7.8pt; font-weight: bold; padding: 0 5pt; border-radius: 8px; vertical-align: 1.5pt; margin-right: 3pt; line-height: 1.5; }
+.changes { border: 1.5px solid #D9A441; background: #fffaf0; border-radius: 6px; padding: 7pt 12pt; margin-top: 10pt; }
+.changes h3 { margin-top: 2pt; color: #9a6a12; }
+figure { margin: 6pt 0 8pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 82%; max-height: 82mm; }
+figure svg { max-width: 100%; }
+figcaption { font-size: 8.8pt; color: #6b7280; }
+.two { display: flex; gap: 12pt; align-items: center; }
+.two > * { flex: 1; }
+.cmd td:first-child { font-family: Consolas, monospace; white-space: nowrap; }
+.qa li { margin: 4pt 0; }
+.small { font-size: 9pt; color: #4b5563; }
+</style>
+</head>
+<body>
+
+<!-- ============================== 封面 ============================== -->
+<h1>門診預約系統 作品理解手冊</h1>
+<div class="subtitle">第 2 版｜給第一次看懂這個作品的人｜依 noshow_system/ 的實際程式整理｜2026-11-27</div>
+
+<div class="box lead"><b>一句話：</b>用 106,982 筆真實門診資料，做一個幫護理站「找出最可能不來的病人、有人取消時立刻補人」的小系統，再用實驗證明：選對資料結構，速度差幾十到幾千倍。</div>
+
+<h3>這份手冊怎麼讀</h3>
+<table>
+<tr><th style="width:22%">章節</th><th>內容</th></tr>
+<tr><td>第 1 章 全貌</td><td>整個作品長什麼樣子（先看這章就好）</td></tr>
+<tr><td>第 2 章 資料</td><td>一筆預約長什麼樣、風險分數怎麼算</td></tr>
+<tr><td>第 3 章 六個資料結構</td><td>每個一節，附生活比喻和圖</td></tr>
+<tr><td>第 4 章 串起來</td><td>病人取消時，系統裡發生了什麼事</td></tr>
+<tr><td>第 5 章 網頁</td><td>每一頁在做什麼、背後是哪個結構</td></tr>
+<tr><td>第 6 章 即存 log</td><td>當機也不會遺失操作的原理</td></tr>
+<tr><td>第 7 章 三個效能實驗</td><td>比了什麼、結果是什麼、哪裡要小心</td></tr>
+<tr><td>第 8 章 資料夾地圖</td><td>每個檔案是做什麼的</td></tr>
+<tr><td>第 9 章 自我檢查題</td><td>16 題，答案在最後</td></tr>
+</table>
+<p><b>讀法建議：</b>每一節最後都有一個虛線框的「上台可以這樣說」。讀完一節，蓋住內容，試著把那段話用自己的話講出來。講得出來，就代表懂了。</p>
+
+<div class="changes">
+<h3>第 2 版改了什麼（讀過第 1 版的人看這裡）</h3>
+<p>資料結構（<code>core/</code>）一行都沒改，所以第 2、3 章的內容沿用第 1 版。改動集中在網頁和實驗的說明，內文中標有 <span class="v2">v2 更新</span> 的地方就是新的內容。</p>
+<ul>
+<li><b>第 4 章</b>：<code>check_consistency()</code> 實際檢查的內容寫得更精確；補上兩個可能被追問的設計細節。</li>
+<li><b>第 5 章</b>：網頁改版後的新畫面（深色主題、大數字卡片、技術面板）；效能分析頁從折線圖改成長條圖。</li>
+<li><b>第 6 章</b>：補上 Demo 前的注意事項（只開一個瀏覽器分頁）。</li>
+<li><b>第 7 章</b>：補上 K = 100 的反例、「搬移次數 0」的意思、實驗三量的範圍、測量的限制；圖改成長條圖。</li>
+<li><b>第 8 章</b>：補上新增的設定檔與文件。</li>
+<li><b>第 9 章</b>：新增第 13～16 題。</li>
+</ul>
+<p class="small">實驗的完整數據與 8 張長條圖，請看 <code>docs/效能實驗總結.pdf</code>。</p>
+</div>
+
+<!-- ============================== 第 1 章 ============================== -->
+<div class="chap">第 1 章　全貌</div>
+<p>整個作品分成<b>兩半</b>，彼此獨立：</p>
+
+<figure>
+<svg width="640" height="262" viewBox="0 0 640 262">
+<defs><marker id="a1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker></defs>
+<rect x="245" y="6" width="150" height="46" rx="6" fill="#f3f0e8" stroke="#8a8170"/>
+<text x="320" y="25" text-anchor="middle" font-size="13" font-weight="bold">原始資料 CSV</text>
+<text x="320" y="43" text-anchor="middle" font-size="10.5" fill="#555">106,982 筆，永遠不改</text>
+<line x1="280" y1="52" x2="180" y2="84" stroke="#555" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="360" y1="52" x2="460" y2="84" stroke="#555" stroke-width="1.5" marker-end="url(#a1)"/>
+<rect x="18" y="86" width="290" height="170" rx="10" fill="#edf7ee" stroke="#3FA35B" stroke-width="1.5"/>
+<text x="163" y="106" text-anchor="middle" font-size="13" font-weight="bold" fill="#23692f">上半：功能（網頁系統）</text>
+<rect x="34" y="116" width="258" height="38" rx="5" fill="#fff" stroke="#3FA35B"/>
+<text x="163" y="132" text-anchor="middle" font-size="11.5">AppointmentSystem（總管）</text>
+<text x="163" y="147" text-anchor="middle" font-size="9.5" fill="#666">core/system.py</text>
+<rect x="34" y="161" width="258" height="38" rx="5" fill="#fff" stroke="#3FA35B"/>
+<text x="163" y="177" text-anchor="middle" font-size="11.5">BST・Heap・Linked List・Queue…</text>
+<text x="163" y="192" text-anchor="middle" font-size="9.5" fill="#666">core/ 裡自己寫的資料結構</text>
+<rect x="34" y="206" width="258" height="38" rx="5" fill="#fff" stroke="#3FA35B"/>
+<text x="163" y="230" text-anchor="middle" font-size="11.5">Streamlit 網頁 6 頁（app/）</text>
+<rect x="332" y="86" width="290" height="170" rx="10" fill="#fbefee" stroke="#D94B4B" stroke-width="1.5"/>
+<text x="477" y="106" text-anchor="middle" font-size="13" font-weight="bold" fill="#9b2c2c">下半：效能實驗</text>
+<rect x="348" y="116" width="258" height="38" rx="5" fill="#fff" stroke="#D94B4B"/>
+<text x="477" y="132" text-anchor="middle" font-size="11.5">從原始資料抽 1k／10k／50k／全部</text>
+<text x="477" y="147" text-anchor="middle" font-size="9.5" fill="#666">experiments/common.py</text>
+<rect x="348" y="161" width="258" height="38" rx="5" fill="#fff" stroke="#D94B4B"/>
+<text x="477" y="177" text-anchor="middle" font-size="11.5">好方法 vs 對照組，最多各跑 1,000 次</text>
+<text x="477" y="192" text-anchor="middle" font-size="9.5" fill="#666">exp1・exp2・exp3</text>
+<rect x="348" y="206" width="258" height="38" rx="5" fill="#fff" stroke="#D94B4B"/>
+<text x="477" y="230" text-anchor="middle" font-size="11.5">結果存成 CSV → 效能分析頁畫長條圖</text>
+</svg>
+</figure>
+
+<ul>
+<li><b>上半（功能）</b>回答：「資料結構<b>能做什麼</b>？」→ 一個真的能用的門診系統。</li>
+<li><b>下半（實驗）</b>回答：「資料結構<b>快多少</b>？」→ 用數字證明。</li>
+<li>兩半都只讀原始 CSV，<b>沒有任何一個程式會修改它</b>。</li>
+</ul>
+
+<h3>診所的一天：四個麻煩，四個資料結構</h3>
+<table>
+<tr><th style="width:32%">護理站遇到的麻煩</th><th style="width:26%">用哪個資料結構</th><th>為什麼是它</th></tr>
+<tr><td>輸入掛號編號，馬上找到這個人</td><td><b>BST</b> 二元搜尋樹</td><td>每比一次就排除一半，十萬人只要比約 21 次</td></tr>
+<tr><td>今天誰最可能不來？先打電話給前 10 名</td><td><b>Max-Heap</b> 最大堆積</td><td>最危險的人永遠在最上面，不用把全部人排序</td></tr>
+<tr><td>有人打來取消，從名單拿掉</td><td><b>Doubly Linked List</b> 雙向鏈結串列</td><td>拿掉一個人只要改兩條線，不用整排往前搬</td></tr>
+<tr><td>空出位子，讓現場候補的人補上</td><td><b>Queue</b> 佇列</td><td>先排隊的先補，公平又快</td></tr>
+<tr><td>（對照組）</td><td><b>Array</b> 陣列</td><td>用最直覺的方法做同樣的事，證明上面四個比較快</td></tr>
+<tr><td>新增預約時，查這位病人以前有沒有爽約</td><td><b>PatientBST</b> 病患索引</td><td>同一份資料換一個 key（病患編號）再建一棵樹</td></tr>
+</table>
+
+<div class="box say"><b>上台可以這樣說：</b>「我們的系統有兩個目的。第一是應用：幫護理站找出最可能不來的病人，有人取消時立刻補人。第二是效能：用實驗證明選對資料結構會快很多。BST 負責找得快，Heap 負責排出誰最危險，Linked List 和 Queue 負責刪得快、補得快，Array 負責當對照組。」</div>
+
+<!-- ============================== 第 2 章 ============================== -->
+<div class="chap">第 2 章　資料：一筆預約長什麼樣</div>
+<p>資料來自 Kaggle 的「巴西公立門診未到診」資料集，2016 年，共 106,987 筆。刪掉 5 筆「等待天數是負數」的錯誤資料，剩 <b>106,982 筆</b>，分布在 27 個看診日。整體未到診率 <b>20.3%</b>（每 5 個人約 1 個沒來）。</p>
+
+<h3>Record：一張病歷卡</h3>
+<p>程式把 CSV 的每一列讀成一個 Record 物件（<code>core/record.py</code>）。你可以把它想成一張病歷卡：</p>
+<table>
+<tr><th style="width:27%">欄位</th><th style="width:36%">意思</th><th>用在哪</th></tr>
+<tr><td><code>appointment_id</code></td><td>掛號編號（每次預約一個）</td><td>BST 的 key（用它來找）</td></tr>
+<tr><td><code>patient_id</code></td><td>病患編號（同一個人永遠一樣）</td><td>PatientBST 的 key</td></tr>
+<tr><td><code>age</code>、<code>gender</code></td><td>年齡、性別</td><td>年齡會算進風險</td></tr>
+<tr><td><code>wait_days</code></td><td>從預約到看診等了幾天</td><td>算風險（最重要的因素）</td></tr>
+<tr><td><code>scheduled_day</code>、<code>appointment_day</code></td><td>預約日、看診日</td><td>選「哪一天」的名單</td></tr>
+<tr><td><code>neighbourhood</code></td><td>區域</td><td>把一天 4,000 多人篩成一間診間的大小</td></tr>
+<tr><td><code>sms</code>、<code>chronic</code></td><td>有沒有收到簡訊、有沒有慢性病</td><td>只顯示，不計分</td></tr>
+<tr><td><code>showed_up</code></td><td>實際有沒有來（True = 有來）</td><td>驗證風險分數準不準；新預約是 None</td></tr>
+<tr><td><code>past_noshow</code></td><td>這次以前爽約過幾次</td><td>算風險</td></tr>
+<tr><td><code>risk</code></td><td>風險分數 0～100</td><td>Heap 排序的依據</td></tr>
+</table>
+
+<h3>風險分數：三個因素加起來</h3>
+<p>不是機器學習，是<b>規則式計分</b>。每個因素的分數，是看資料裡「這一組人實際有多少比例沒來」來訂的：</p>
+<table>
+<tr><th style="width:16%">因素</th><th style="width:50%">給分規則</th><th>依據（實際未到率）</th></tr>
+<tr><td>等待天數</td><td>0 天 → 0；1～7 天 → 30；8～14 天 → 40；15 天以上 → 45</td><td>4.7%／24.1%／30.5%／約 33%</td></tr>
+<tr><td>以前爽約次數</td><td>0 次 → 0；1 次 → 20；2 次以上 → 35</td><td>18.6%／28.1%／35.9%</td></tr>
+<tr><td>年齡</td><td>0～17 → 14；18～35 → 20；36～60 → 10；60 以上 → 0</td><td>22.5%／23.8%／19.1%／15.2%</td></tr>
+</table>
+<div class="box note"><b>算一次看看：</b>一位 25 歲病人，等了 42 天，以前爽約 3 次。<br>等待 45 分 ＋ 爽約 35 分 ＋ 年齡 20 分 ＝ <b>100 分</b>（滿分）→ 紅燈。</div>
+
+<p><b>燈號：</b>紅 ≥ 70、黃 40～69、綠 &lt; 40。拿全部歷史資料驗證：</p>
+<table style="width:70%">
+<tr><th>燈號</th><th>人數</th><th>實際沒來的比例</th></tr>
+<tr><td>紅</td><td>6,759</td><td><b>43.7%</b></td></tr>
+<tr><td>黃</td><td>59,123</td><td>27.5%</td></tr>
+<tr><td>綠</td><td>41,100</td><td><b>6.0%</b></td></tr>
+</table>
+<p>紅燈的人不來的比例是綠燈的 <b>7 倍</b>，代表分數拿來排序是有用的。</p>
+
+<h3>兩個容易被問的細節</h3>
+<ul>
+<li><b>為什麼簡訊不計分？</b>收到簡訊的人未到率 27.7%，反而比沒收到的 16.7% 高。原因是簡訊多半發給「等很久的人」，真正的原因是等待天數，不是簡訊。這叫<b>干擾因素</b>。</li>
+<li><b>分數不是機率。</b>100 分不代表 100% 不來。要估「今天大約幾個人不來」時，系統用 <code>build_calibration()</code> 查「歷史上同分的人實際有多少比例沒來」，再全部加起來。以 2016-06-06 為例：校正後估 957 人，實際 845 人。</li>
+<li><b>這是樣本內驗證。</b>權重和驗證用的是同一份資料，效果會被高估一些。網頁首頁也有標註這點。</li>
+</ul>
+
+<div class="box say"><b>上台可以這樣說：</b>「風險分數由等待天數、以前爽約次數、年齡三個因素加總，每個因素的分數都是照資料裡實際的未到率訂的。驗證結果，紅燈的人有 43.7% 沒來，綠燈只有 6%，所以這個分數拿來排序是有用的。」</div>
+
+<!-- ============================== 第 3 章 BST ============================== -->
+<div class="chap">第 3 章（1）BST 二元搜尋樹</div>
+<div class="box analogy"><b>生活比喻：猜數字遊戲。</b>「我想一個 1～100 的數字。」你猜 50，對方說「太大」，你就知道答案在 1～49，一次排除一半。BST 就是把資料排成這種「每問一次排除一半」的形狀。</div>
+
+<div class="two">
+<figure>
+<svg width="330" height="175" viewBox="0 0 330 175">
+<g stroke="#9aa8b8" stroke-width="1.6">
+<line x1="165" y1="28" x2="88" y2="80"/><line x1="165" y1="28" x2="242" y2="80"/>
+<line x1="88" y1="80" x2="45" y2="135"/><line x1="88" y1="80" x2="131" y2="135"/>
+<line x1="242" y1="80" x2="199" y2="135"/><line x1="242" y1="80" x2="285" y2="135"/>
+</g>
+<g stroke="#36B6AC" stroke-width="4"><line x1="165" y1="28" x2="242" y2="80"/><line x1="242" y1="80" x2="199" y2="135"/></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="165" cy="28" r="18" fill="#36B6AC"/><text x="165" y="33" fill="#fff">50</text>
+<circle cx="88" cy="80" r="18" fill="#e9eef4" stroke="#9aa8b8"/><text x="88" y="85">25</text>
+<circle cx="242" cy="80" r="18" fill="#36B6AC"/><text x="242" y="85" fill="#fff">75</text>
+<circle cx="45" cy="135" r="18" fill="#e9eef4" stroke="#9aa8b8"/><text x="45" y="140">10</text>
+<circle cx="131" cy="135" r="18" fill="#e9eef4" stroke="#9aa8b8"/><text x="131" y="140">30</text>
+<circle cx="199" cy="135" r="18" fill="#36B6AC" stroke="#1e7f77" stroke-width="3"/><text x="199" y="140" fill="#fff">60</text>
+<circle cx="285" cy="135" r="18" fill="#e9eef4" stroke="#9aa8b8"/><text x="285" y="140">90</text>
+</g>
+<text x="165" y="170" text-anchor="middle" font-size="10.5" fill="#555">左邊比我小，右邊比我大</text>
+</svg>
+</figure>
+<div>
+<p><b>規則只有一條：左邊比我小，右邊比我大。</b></p>
+<p>找 60：比 50（太小，往右）→ 比 75（太大，往左）→ 找到 60。<b>只比 3 次。</b></p>
+</div>
+</div>
+
+<table>
+<tr><th style="width:18%">操作</th><th>怎麼做</th><th style="width:14%">複雜度</th></tr>
+<tr><td>搜尋 <code>search(id)</code></td><td>從根開始，比較後往左或往右，直到找到或走到底</td><td>平均 O(log n)</td></tr>
+<tr><td>插入 <code>insert</code></td><td>像搜尋一樣往下走，走到空位就放進去</td><td>平均 O(log n)</td></tr>
+<tr><td>刪除 <code>delete</code></td><td>分三種情況：沒有小孩（直接拿掉）／一個小孩（小孩頂上來）／兩個小孩（找右邊最小的「中序後繼」來代替）</td><td>平均 O(log n)</td></tr>
+<tr><td>中序走訪 <code>inorder</code></td><td>左 → 自己 → 右，走完剛好是由小到大</td><td>O(n)</td></tr>
+</table>
+
+<p><b>在系統裡的角色：</b>以掛號編號當 key，存「當日名單」。預約查詢頁輸入編號，就是用它找。</p>
+<p><b>關鍵設計：</b>BST 的每個節點除了存病歷卡，還存了一個「這個人在 Linked List 裡的位置」（<code>ll_node</code>）。所以取消時，BST 找到人，就能直接跳到 Linked List 把他拿掉（第 4 章細講）。</p>
+
+<div class="box warn"><b>退化問題：</b>如果編號照順序插入（1、2、3、4…），每個都比前一個大，全部往右邊長，樹變成一條直線，找東西就要從頭走到尾，退化成 O(n)。<br>所以程式在插入前一定會<b>先打亂順序</b>。實測：全部資料打亂後樹高 42（理想的完全平衡約 17），搜尋平均比較約 21 次；2016-06-06 當天 4,528 人的樹高 29（完全平衡約 13）。</div>
+<p>另外，BST 全部用<b>迴圈</b>寫，不用遞迴。因為退化的樹可能有上萬層，遞迴會超過 Python 的深度上限而當掉。</p>
+
+<div class="box say"><b>上台可以這樣說：</b>「BST 的規則是左小右大，每比一次就能排除一半的資料，所以十萬筆只要比約 21 次，線性搜尋要比 6 萬次。要注意的是，資料照順序插入會讓樹退化成一條鏈，所以我們插入前會先打亂。」</div>
+
+<!-- ============================== 第 3 章 PatientBST + DLL ============================== -->
+<div class="chap">第 3 章（2）PatientBST 病患索引</div>
+<div class="box analogy"><b>生活比喻：圖書館的兩種目錄。</b>同一批書，可以照「書名」排一套目錄，也可以照「作者」排一套。書只有一份，目錄有兩套。</div>
+<p>第一棵 BST 用「掛號編號」排，PatientBST 用「病患編號」排。同一位病患可能預約過很多次，所以<b>一個病患一個節點</b>，節點裡掛著他所有的預約（依看診日排序）。</p>
+
+<figure>
+<svg width="560" height="92" viewBox="0 0 560 92">
+<defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#666"/></marker></defs>
+<rect x="8" y="22" width="120" height="46" rx="23" fill="#e3edf6" stroke="#173b5c"/>
+<text x="68" y="42" text-anchor="middle" font-size="12" font-weight="bold">病患 A</text>
+<text x="68" y="58" text-anchor="middle" font-size="9.5" fill="#555">PatientBST 的節點</text>
+<line x1="128" y1="45" x2="165" y2="45" stroke="#666" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="168" y="22" width="110" height="46" rx="5" fill="#fbefee" stroke="#D94B4B"/>
+<text x="223" y="42" text-anchor="middle" font-size="11">04-29 預約</text><text x="223" y="58" text-anchor="middle" font-size="10" fill="#b03a3a">沒來</text>
+<rect x="298" y="22" width="110" height="46" rx="5" fill="#fbefee" stroke="#D94B4B"/>
+<text x="353" y="42" text-anchor="middle" font-size="11">05-10 預約</text><text x="353" y="58" text-anchor="middle" font-size="10" fill="#b03a3a">沒來</text>
+<rect x="428" y="22" width="110" height="46" rx="5" fill="#edf7ee" stroke="#3FA35B"/>
+<text x="483" y="42" text-anchor="middle" font-size="11">05-20 預約</text><text x="483" y="58" text-anchor="middle" font-size="10" fill="#23692f">有來</text>
+<text x="353" y="86" text-anchor="middle" font-size="9.5" fill="#666">（示意）新增預約時，數「看診日之前沒來幾次」就是 past_noshow</text>
+</svg>
+</figure>
+
+<p><b>用在哪：</b>新增預約頁。輸入病患編號 → 在 PatientBST 找到他 → 數他以前沒來幾次 → 算風險分數。找不到就是新病患，爽約次數 = 0。</p>
+<p><b>方法：</b><code>insert</code>、<code>search(patient_id)</code>、<code>past_noshow(patient_id, before_day)</code>、<code>remove_record</code>（取消時把那筆從串裡拿掉）。</p>
+<p><b>知識點：</b>同一份資料可以依不同 key 建不同索引，這就是資料庫「索引（index）」的概念。</p>
+<div class="box say"><b>上台可以這樣說：</b>「同一份資料我們建了兩棵樹：一棵用掛號編號，負責查當天的預約；一棵用病患編號，新增預約時用來查這個人以前爽約幾次。這跟資料庫的索引是同一個概念。」</div>
+
+<div class="chap cont">第 3 章（3）Doubly Linked List 雙向鏈結串列</div>
+<div class="box analogy"><b>生活比喻：手牽手排一列。</b>每個人只記得「左邊是誰、右邊是誰」。中間有人要離開，只要叫他左右兩邊的人改牽對方的手，其他人完全不用動。</div>
+
+<figure>
+<svg width="560" height="150" viewBox="0 0 560 150">
+<defs>
+<marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker>
+<marker id="a3g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1e8f86"/></marker>
+</defs>
+<text x="10" y="16" font-size="11" font-weight="bold" fill="#555">刪除前</text>
+<rect x="60" y="24" width="80" height="34" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="100" y="46" text-anchor="middle" font-size="12">A</text>
+<rect x="240" y="24" width="80" height="34" rx="5" fill="#fbefee" stroke="#D94B4B" stroke-dasharray="4 3"/><text x="280" y="46" text-anchor="middle" font-size="12">B（取消）</text>
+<rect x="420" y="24" width="80" height="34" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="460" y="46" text-anchor="middle" font-size="12">C</text>
+<line x1="140" y1="34" x2="236" y2="34" stroke="#555" stroke-width="1.4" marker-end="url(#a3)"/>
+<line x1="240" y1="50" x2="144" y2="50" stroke="#555" stroke-width="1.4" marker-end="url(#a3)"/>
+<line x1="320" y1="34" x2="416" y2="34" stroke="#555" stroke-width="1.4" marker-end="url(#a3)"/>
+<line x1="420" y1="50" x2="324" y2="50" stroke="#555" stroke-width="1.4" marker-end="url(#a3)"/>
+<text x="10" y="92" font-size="11" font-weight="bold" fill="#1e8f86">刪除後</text>
+<rect x="60" y="100" width="80" height="34" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="100" y="122" text-anchor="middle" font-size="12">A</text>
+<rect x="420" y="100" width="80" height="34" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="460" y="122" text-anchor="middle" font-size="12">C</text>
+<line x1="140" y1="110" x2="416" y2="110" stroke="#1e8f86" stroke-width="2" marker-end="url(#a3g)"/>
+<line x1="420" y1="126" x2="144" y2="126" stroke="#1e8f86" stroke-width="2" marker-end="url(#a3g)"/>
+<text x="280" y="104" text-anchor="middle" font-size="10" fill="#1e8f86">A.next 改指 C</text>
+<text x="280" y="145" text-anchor="middle" font-size="10" fill="#1e8f86">C.prev 改指 A</text>
+</svg>
+<figcaption>只改 A.next 和 C.prev 兩條線；next 指向後面、prev 指向前面，所以叫「雙向」</figcaption>
+</figure>
+
+<p><b>用在哪：</b>存「當日名單」（程式裡叫 <code>roster</code>），首頁的名單表就是從頭走到尾列出來的。</p>
+<p><b>刪除 O(1) 的前提：你必須已經拿到那個節點。</b>如果要從頭一個一個找，還是 O(n)。我們的做法是用 BST 先找到人（O(log n)），BST 節點裡存著串列節點，直接刪（O(1)）。</p>
+<p><b>對比陣列：</b>陣列刪掉中間一格，後面所有人都要往前搬一格，十萬筆平均搬 5 萬次。</p>
+<div class="box say"><b>上台可以這樣說：</b>「Linked List 刪除只要改前後兩個指標，是 O(1)，但前提是已經拿到節點。所以我們讓 BST 的節點存著它在串列裡的位置，BST 找人 O(log n)，串列刪除 O(1)。陣列刪除要搬移後面所有元素，是 O(n)。」</div>
+
+<!-- ============================== 第 3 章 Heap ============================== -->
+<div class="chap">第 3 章（4）Max-Heap 最大堆積</div>
+<div class="box analogy"><b>生活比喻：公司的組織圖。</b>每個主管都比他底下的人「更危險」（風險分數更高）。所以整間公司最危險的人一定坐在最上面。至於同一層誰高誰低，不用管。</div>
+
+<figure>
+<svg width="620" height="180" viewBox="0 0 620 180">
+<g stroke="#9aa8b8" stroke-width="1.6">
+<line x1="150" y1="28" x2="80" y2="82"/><line x1="150" y1="28" x2="220" y2="82"/>
+<line x1="80" y1="82" x2="40" y2="138"/><line x1="80" y1="82" x2="120" y2="138"/>
+<line x1="220" y1="82" x2="180" y2="138"/><line x1="220" y1="82" x2="260" y2="138"/>
+</g>
+<g font-size="12.5" font-weight="bold" text-anchor="middle">
+<circle cx="150" cy="28" r="19" fill="#D94B4B"/><text x="150" y="33" fill="#fff">100</text>
+<circle cx="80" cy="82" r="19" fill="#f6b3b3" stroke="#D94B4B"/><text x="80" y="87">85</text>
+<circle cx="220" cy="82" r="19" fill="#f6b3b3" stroke="#D94B4B"/><text x="220" y="87">90</text>
+<circle cx="40" cy="138" r="19" fill="#fbe7b8" stroke="#D9A441"/><text x="40" y="143">60</text>
+<circle cx="120" cy="138" r="19" fill="#fbe7b8" stroke="#D9A441"/><text x="120" y="143">45</text>
+<circle cx="180" cy="138" r="19" fill="#c9ebd0" stroke="#3FA35B"/><text x="180" y="143">30</text>
+<circle cx="260" cy="138" r="19" fill="#c9ebd0" stroke="#3FA35B"/><text x="260" y="143">14</text>
+</g>
+<text x="150" y="174" text-anchor="middle" font-size="10" fill="#555">父節點 ≥ 子節點（同一層不用排）</text>
+<text x="465" y="22" text-anchor="middle" font-size="11.5" font-weight="bold">實際用陣列存</text>
+<g font-size="11" text-anchor="middle">
+<rect x="325" y="34" width="40" height="28" fill="#D94B4B"/><text x="345" y="53" fill="#fff">100</text>
+<rect x="365" y="34" width="40" height="28" fill="#f6b3b3" stroke="#fff"/><text x="385" y="53">85</text>
+<rect x="405" y="34" width="40" height="28" fill="#f6b3b3" stroke="#fff"/><text x="425" y="53">90</text>
+<rect x="445" y="34" width="40" height="28" fill="#fbe7b8" stroke="#fff"/><text x="465" y="53">60</text>
+<rect x="485" y="34" width="40" height="28" fill="#fbe7b8" stroke="#fff"/><text x="505" y="53">45</text>
+<rect x="525" y="34" width="40" height="28" fill="#c9ebd0" stroke="#fff"/><text x="545" y="53">30</text>
+<rect x="565" y="34" width="40" height="28" fill="#c9ebd0" stroke="#fff"/><text x="585" y="53">14</text>
+<g fill="#666" font-size="10"><text x="345" y="76">0</text><text x="385" y="76">1</text><text x="425" y="76">2</text><text x="465" y="76">3</text><text x="505" y="76">4</text><text x="545" y="76">5</text><text x="585" y="76">6</text></g>
+</g>
+<text x="465" y="104" text-anchor="middle" font-size="11">位置 i 的小孩在 2i+1、2i+2</text>
+<text x="465" y="122" text-anchor="middle" font-size="11">位置 i 的爸爸在 (i−1)//2</text>
+<text x="465" y="142" text-anchor="middle" font-size="10" fill="#666">不用指標，靠算術就能找到上下關係</text>
+</svg>
+</figure>
+
+<table>
+<tr><th style="width:20%">操作</th><th>怎麼做</th><th style="width:12%">複雜度</th></tr>
+<tr><td><code>push</code> 加入</td><td>放到陣列最後，跟爸爸比，比較大就交換往上浮（sift-up）</td><td>O(log n)</td></tr>
+<tr><td><code>pop</code> 取出最大</td><td>拿走根，最後一個補到根，往下沉（sift-down）</td><td>O(log n)</td></tr>
+<tr><td><code>top_k(k)</code> 前 K 名</td><td>另外開一個小 heap，從根開始，每取出一個就把它的兩個小孩放進候選。<b>原本的 heap 完全不動</b></td><td>O(K log K)</td></tr>
+<tr><td><code>update_key</code> 改分數</td><td>電訪確認會來 → 分數改成 0 → 往下沉</td><td>O(log n)</td></tr>
+<tr><td><code>remove(id)</code> 刪掉某人</td><td>用 <code>pos</code> 字典查到他在陣列哪一格，跟最後一個交換後刪掉，再調整</td><td>O(log n)</td></tr>
+<tr><td><code>build_heap</code> 一次建好</td><td>從最後一個有小孩的節點往前，每個都往下沉</td><td>O(n)</td></tr>
+</table>
+<ul>
+<li><b>用在哪：</b>風險關懷名單頁。拉滑桿選 K（1～30），列出前 K 名最可能不來的人，每人有「確認會到」和「取消預約」兩個按鈕。</li>
+<li><b>為什麼不全部排序？</b>護理站只需要前 10 名。全部排序是 O(n log n)，取前 10 名只要 O(10 log 10)。實驗二證明差 8,000 多倍（第 7 章）。但 K 接近 n 時就不一定比較快，第 7 章有反例。</li>
+<li><b>同分怎麼辦？</b>掛號編號小的優先，所以結果固定、可以重現。</li>
+</ul>
+<div class="box say"><b>上台可以這樣說：</b>「Max-Heap 的規則是爸爸一定比小孩大，所以最高風險的人永遠在最上面。護理站只要前 10 名，我們的 top_k 只展開需要的節點，是 O(K log K)，不需要把十萬人全部排序。」</div>
+
+<!-- ============================== 第 3 章 Queue + Array ============================== -->
+<div class="chap">第 3 章（5）Queue 佇列　與　（6）Array 陣列</div>
+<div class="box analogy"><b>生活比喻：便利商店排隊結帳。</b>新來的人排到最後面（enqueue），站最前面的人先結帳（dequeue）。先來先服務，英文叫 FIFO（First In, First Out）。</div>
+
+<figure>
+<svg width="600" height="100" viewBox="0 0 600 100">
+<defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+<text x="70" y="18" text-anchor="middle" font-size="10.5" fill="#1e8f86" font-weight="bold">front：先出去</text>
+<text x="530" y="18" text-anchor="middle" font-size="10.5" fill="#555" font-weight="bold">rear：新的排這裡</text>
+<g font-size="11.5" text-anchor="middle">
+<rect x="25" y="28" width="90" height="36" rx="5" fill="#d6f1ee" stroke="#36B6AC" stroke-width="2"/><text x="70" y="51">候補 1</text>
+<rect x="140" y="28" width="90" height="36" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="185" y="51">候補 2</text>
+<rect x="255" y="28" width="90" height="36" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="300" y="51">候補 3</text>
+<rect x="370" y="28" width="90" height="36" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="415" y="51">候補 4</text>
+<rect x="485" y="28" width="90" height="36" rx="5" fill="#e3edf6" stroke="#173b5c"/><text x="530" y="51">候補 5</text>
+</g>
+<g stroke="#555" stroke-width="1.4"><line x1="115" y1="46" x2="137" y2="46" marker-end="url(#a4)"/><line x1="230" y1="46" x2="252" y2="46" marker-end="url(#a4)"/><line x1="345" y1="46" x2="367" y2="46" marker-end="url(#a4)"/><line x1="460" y1="46" x2="482" y2="46" marker-end="url(#a4)"/></g>
+<text x="300" y="88" text-anchor="middle" font-size="10" fill="#555">用鏈結實作：記住頭和尾，進出都只改指標，O(1)</text>
+</svg>
+</figure>
+
+<p><b>用在哪：</b>候補與超額預約頁。系統從隔天的病人裡抽 5 位（如果是最後一天就從前一天抽），替他們建立「今天現場掛號」的新預約，排進候補隊伍。有人取消、按「遞補隊伍第一位」，隊伍最前面的人就補進當日名單。</p>
+<p><b>兩種寫法比較（實驗三）：</b><code>LinkedQueue</code>（鏈結）出隊 O(1)；<code>ArrayQueue</code>（陣列）用 <code>pop(0)</code> 出隊，後面每個人都要往前搬，O(n)。</p>
+<div class="box say"><b>上台可以這樣說：</b>「候補用 Queue，先排隊的先補，很公平。我們用鏈結實作，出隊只要把頭指標往後移，是 O(1)；如果用陣列的 pop(0)，後面的人全部要往前搬一格，是 O(n)。」</div>
+
+<h3>Array 陣列：故意當對照組</h3>
+<div class="box analogy"><b>生活比喻：一排連號的置物櫃。</b>知道號碼可以直接打開（很快），但要「找某個人放在哪一格」，只能一格一格打開看；中間抽掉一格，後面的東西全部要往前挪。</div>
+<table>
+<tr><th style="width:20%">方法</th><th>做什麼</th><th style="width:24%">複雜度</th></tr>
+<tr><td><code>linear_search</code></td><td>從第一格開始一個一個比</td><td>O(n)</td></tr>
+<tr><td><code>binary_search</code></td><td>先排好序，再每次看中間那格、排除一半</td><td>O(log n)，但排序要另外花時間</td></tr>
+<tr><td><code>delete</code></td><td>找到後，後面每一格手動往前搬（不用 <code>list.remove</code>，才算得出搬了幾次）</td><td>O(n)</td></tr>
+<tr><td><code>append</code></td><td>放在最後面</td><td>O(1)</td></tr>
+</table>
+<p><b>在系統裡：</b>當日結構裡也有一份陣列，每次取消、新增都會同步更新。它的作用是讓預約查詢頁能同時顯示「BST 比了幾次」和「線性搜尋比了幾次」，讓老師一眼看到差距。</p>
+<div class="box say"><b>上台可以這樣說：</b>「Array 是我們的對照組。它找東西要一格一格比，刪除要把後面全部往前搬，都是 O(n)。我們刻意保留它，就是要讓大家看到跟 BST、Linked List 比起來差多少。」</div>
+
+<!-- ============================== 第 4 章 ============================== -->
+<div class="chap">第 4 章　串起來：一張病歷卡，五個結構同時指著它</div>
+<p>這是整個作品<b>最重要的一個觀念</b>。資料只有一份，每個結構存的都是「指向那張病歷卡的箭頭」，不是複製一份。</p>
+
+<figure>
+<svg width="600" height="205" viewBox="0 0 600 205">
+<defs><marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+<g stroke="#555" stroke-width="1.5">
+<line x1="135" y1="42" x2="222" y2="86" marker-end="url(#a5)"/><line x1="300" y1="42" x2="300" y2="80" marker-end="url(#a5)"/>
+<line x1="465" y1="42" x2="378" y2="86" marker-end="url(#a5)"/><line x1="135" y1="158" x2="222" y2="122" marker-end="url(#a5)"/>
+<line x1="465" y1="158" x2="378" y2="122" marker-end="url(#a5)"/>
+</g>
+<rect x="225" y="82" width="150" height="46" rx="6" fill="#fde8c6" stroke="#D9A441" stroke-width="2"/>
+<text x="300" y="101" text-anchor="middle" font-size="13" font-weight="bold">一張 Record</text>
+<text x="300" y="119" text-anchor="middle" font-size="10" fill="#555">掛號 5612284・風險 100</text>
+<g font-size="11.5" text-anchor="middle">
+<rect x="40" y="14" width="150" height="30" rx="5" fill="#edf7ee" stroke="#3FA35B"/><text x="115" y="34">BST（掛號編號）</text>
+<rect x="225" y="14" width="150" height="30" rx="5" fill="#fbefee" stroke="#D94B4B"/><text x="300" y="34">Array（對照組）</text>
+<rect x="410" y="14" width="150" height="30" rx="5" fill="#edf7ee" stroke="#3FA35B"/><text x="485" y="34">Max-Heap（風險）</text>
+<rect x="40" y="156" width="150" height="30" rx="5" fill="#edf7ee" stroke="#3FA35B"/><text x="115" y="176">Linked List（名單）</text>
+<rect x="410" y="156" width="150" height="30" rx="5" fill="#edf7ee" stroke="#3FA35B"/><text x="485" y="176">PatientBST（病患）</text>
+<rect x="225" y="160" width="150" height="26" rx="5" fill="#fff" stroke="#8a97a8" stroke-dasharray="4 3"/><text x="300" y="177" font-size="10" fill="#555">Queue：遞補時才加入</text>
+</g>
+</svg>
+</figure>
+
+<p><b>好處：</b>電訪確認某人會來，Heap 把他的分數改成 0，因為大家指的是同一張卡，首頁表格、查詢頁看到的分數<b>自動跟著變</b>，不用每個地方各改一次。</p>
+<p><b>代價：</b>新增或刪除時，五個結構都要記得一起改，漏掉一個就「不同步」。所以有一個 <code>check_consistency()</code> 專門檢查，測試裡每個會改資料的操作之後都會呼叫它。</p>
+<div class="box note"><span class="v2">v2 更新</span><b><code>check_consistency()</code> 實際檢查的內容</b>（第 1 版寫成「檢查五個結構的人數」，不精確）：
+<ul>
+<li><b>人數</b>：名單（Linked List）、BST、Heap、陣列四個要一樣多。</li>
+<li><b>逐筆</b>：名單上的每個人，都要在 BST 找得到（而且 <code>ll_node</code> 指對）、在 Heap 裡、在病患索引裡。</li>
+<li><b>結構性質</b>：Heap 仍然滿足「爸爸 ≥ 小孩」；BST 中序走訪仍然由小到大。</li>
+<li>候補 Queue 不檢查，因為隊伍裡的人還沒進名單。</li>
+<li>這個檢查只在自動測試中呼叫，網頁上沒有按鈕。</li>
+</ul></div>
+
+<h3>病人打電話來取消：系統做了哪 6 件事（<code>cancel</code>）</h3>
+<table>
+<tr><th style="width:7%">步驟</th><th>做什麼</th><th style="width:20%">結構</th><th style="width:11%">花費</th></tr>
+<tr><td>1</td><td>用掛號編號在 BST 找到這個人的節點；找不到就回傳錯誤訊息</td><td>BST</td><td>O(log n)</td></tr>
+<tr><td>2</td><td>從 BST 節點拿到他在名單裡的位置，直接從名單刪掉</td><td>Linked List</td><td>O(1)</td></tr>
+<tr><td>3</td><td>從 BST 刪掉</td><td>BST</td><td>O(log n)</td></tr>
+<tr><td>4</td><td>從 Heap 刪掉（用 <code>pos</code> 查位置）</td><td>Max-Heap</td><td>O(log n)</td></tr>
+<tr><td>5</td><td>從陣列刪掉（對照組，故意慢）</td><td>Array</td><td>O(n)</td></tr>
+<tr><td>6</td><td>從病患索引拿掉這筆預約，並寫一筆 log</td><td>PatientBST、log 檔</td><td>O(log n)</td></tr>
+</table>
+<div class="box warn"><b>為什麼順序不能顛倒？</b>第 2 步需要 BST 節點裡存的「名單位置」。如果先做第 3 步把 BST 節點刪了，就拿不到這個位置，只能從頭一個一個找，O(1) 就變回 O(n)。</div>
+
+<h3>其他三個會改資料的操作</h3>
+<table>
+<tr><th style="width:22%">操作</th><th style="width:22%">白話</th><th>流程</th></tr>
+<tr><td><code>refill()</code> 候補遞補</td><td>空出位子，叫候補的人進來</td><td>Queue 出隊一位 → 寫進名單、BST、Heap、陣列、病患索引。隊伍空了就回傳「候補隊伍是空的」</td></tr>
+<tr><td><code>add(...)</code> 新增預約</td><td>櫃台幫病人掛號</td><td>PatientBST 查他以前爽約幾次 → 算風險和燈號 → 產生新掛號編號 → 寫進五個結構</td></tr>
+<tr><td><code>confirm_attend(id)</code> 確認會到</td><td>護理師打電話，病人說會來</td><td>Heap 把他的分數改成 0 並往下沉，他就從前 K 名消失</td></tr>
+</table>
+
+<div class="box note"><span class="v2">v2 更新</span><b>兩個可能被追問的設計細節</b>
+<ul>
+<li><b>「確認會到」也會改到歷史驗證圖。</b>分數是改在共用的病歷卡上，而這張卡也在「全部歷史資料」裡，所以首頁「風險分數有沒有用？」的數字會跟著微幅變動（只差幾筆，看不出來）。這是「共用同一張卡」的副作用。</li>
+<li><b>取消後，那一筆就不算爽約紀錄。</b>取消時會把那筆從病患索引拿掉，之後替同一位病患新增預約時，被取消的那次不會算進「以前爽約幾次」。這是設計選擇：取消不等於沒來。</li>
+</ul></div>
+
+<div class="box say"><b>上台可以這樣說：</b>「所有結構存的都是同一份病歷卡，所以改一個地方，到處都同步。取消的時候，先用 BST 找到人，BST 節點裡存著他在串列裡的位置，所以串列刪除是 O(1)，接著再從 BST、Heap 刪掉。我們寫了 check_consistency，在測試裡每次操作後檢查所有結構有沒有同步。」</div>
+
+<!-- ============================== 第 5 章 ============================== -->
+<div class="chap">第 5 章　網頁：每一頁在做什麼</div>
+<p>網頁用 Streamlit 做（<code>app/</code>）。所有頁面只跟總管 <code>AppointmentSystem</code> 說話，不直接碰資料結構。這樣改畫面不會弄壞資料結構。</p>
+
+<div class="box note"><span class="v2">v2 更新</span><b>11/26 網頁改版</b>：資料結構沒動，只改畫面。
+<ul>
+<li><b>深色主題</b>，顏色和簡報同一套（設定在 <code>.streamlit/config.toml</code>），截圖可以直接放進簡報。</li>
+<li>每頁上方顯示目前載入的<b>日期、區域、人數</b>；重要數字改成<b>大數字卡片</b>。</li>
+<li>每頁最下方有「<b>技術面板</b>」，分三欄：用了哪個結構、這次實際量到的數字、理論複雜度。</li>
+</ul></div>
+
+<table>
+<tr><th style="width:15%">頁面</th><th style="width:38%">你會看到</th><th style="width:25%">可以做的事</th><th>背後的結構</th></tr>
+<tr><td>首頁 Home</td><td>開頭點出問題「每 5 人約 1 人沒有來」；當日人數、紅黃綠人數與比例、預估未到；當日名單表（燈號、風險條）；「風險分數有沒有用？」紅黃綠長條圖與「紅燈 ÷ 綠燈 = 幾倍」</td><td>選日期、選區域（把 4,000 多人篩成一間診間）、按「載入」</td><td>Linked List（從頭走到尾）、校正表</td></tr>
+<tr><td>1 預約查詢</td><td>查到的病歷卡；BST 比幾次 vs 線性搜尋比幾次（數字卡片＋長條圖）、差幾倍、今日 BST 樹高；BST 搜尋路徑</td><td>輸入掛號編號，或點名單前 5 筆快速帶入；也可輸入不存在的編號</td><td>BST、Array</td></tr>
+<tr><td>2 風險關懷名單</td><td>前 K 名最可能不來的人（燈號、風險條、等待天數、過往未到）；Heap 前 4 層樹狀圖（外框標出前 K 名）和對應的陣列</td><td>拉滑桿選 K（1～30）；每人兩個按鈕：確認會到／取消預約</td><td>Max-Heap</td></tr>
+<tr><td>3 候補與超額預約</td><td>「今天會空出幾個位子？」：已預約、預估未到、預估實到、建議可再收；候補隊伍鏈結圖；遞補後顯示這個人寫進了哪些結構</td><td>輸入診間名額；按「遞補隊伍第一位」；按「取消最高風險者」</td><td>Queue、校正表</td></tr>
+<tr><td>4 新增預約</td><td>新預約的病歷卡；新／舊病患、今日風險排名、病患索引比較次數；「這筆預約寫進了哪些結構」7 個步驟；這位病患所有預約的時間軸</td><td>填表單送出（頁面會列出幾個以前常沒來的病患編號供 Demo）</td><td>PatientBST、全部結構的插入</td></tr>
+<tr><td>5 效能分析</td><td>三個實驗的<b>長條圖</b>（數值 0 會標出來）；全部資料時快幾倍；黃框「不符合預期的結果」；理論 vs 實測；原始數字</td><td>切換縱軸（比較次數／搬移次數／耗時）、要不要用對數軸</td><td>直接讀實驗 CSV</td></tr>
+</table>
+
+<h3>三個 Streamlit 的眉角</h3>
+<ul>
+<li><b>系統物件存在 <code>st.session_state</code>：</b>Streamlit 每按一次按鈕，整個程式從頭跑一次。如果不把系統存起來，剛取消的病人下一秒又會跑回來。</li>
+<li><b>樹只畫一小部分：</b>十萬個節點畫不出來，所以查詢頁只畫「搜尋經過的路徑」，Heap 頁只畫前 4 層。</li>
+<li><span class="v2">v2 更新</span><b>效能分析頁的長條圖：</b>改成長條圖，是因為對數軸畫不出 0。以前的折線圖上，「搬移次數 = 0」的鏈結結構會整條消失，看起來像沒有對照組。要換回折線圖，把 <code>app/pages/5_效能分析.py</code> 的 <code>CHART_STYLE = "bar"</code> 改成 <code>"line"</code>。</li>
+</ul>
+
+<h3>怎麼開啟網頁</h3>
+<p>在 VS Code 裡執行任務「<b>啟動門診系統</b>」，或在終端機輸入（要先 cd 到 noshow_system 資料夾）：</p>
+<table class="cmd" style="width:70%"><tr><td>cd D:\VScode\.vscode\noshow_system<br>streamlit run app/Home.py</td></tr></table>
+
+<div class="box say"><b>上台可以這樣說：</b>「網頁每一頁對應一個資料結構：預約查詢是 BST，風險關懷名單是 Heap，候補是 Queue，新增預約用到病患索引。每頁最下面都有一塊技術面板，說明這一步用了什麼結構、實際比較了幾次、理論複雜度是多少。」</div>
+
+<!-- ============================== 第 6 章 ============================== -->
+<div class="chap">第 6 章　即存 log：當機也不會遺失</div>
+<div class="box analogy"><b>生活比喻：記帳本。</b>銀行不會每次交易都把整本存摺重印一次，而是在帳本最後加一行「誰、存了多少」。就算停電，帳本裡記過的不會消失；重新開機後照帳本從頭算一次，就能恢復餘額。</div>
+
+<figure>
+<svg width="600" height="130" viewBox="0 0 600 130">
+<defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+<rect x="10" y="20" width="150" height="50" rx="6" fill="#f3f0e8" stroke="#8a8170"/>
+<text x="85" y="41" text-anchor="middle" font-size="12" font-weight="bold">原始 CSV</text><text x="85" y="59" text-anchor="middle" font-size="10" fill="#555">只讀，永遠不改</text>
+<rect x="225" y="20" width="150" height="50" rx="6" fill="#e3edf6" stroke="#173b5c"/>
+<text x="300" y="41" text-anchor="middle" font-size="12" font-weight="bold">系統（記憶體裡）</text><text x="300" y="59" text-anchor="middle" font-size="10" fill="#555">取消、遞補、新增、確認</text>
+<rect x="440" y="20" width="150" height="50" rx="6" fill="#edf7ee" stroke="#3FA35B"/>
+<text x="515" y="41" text-anchor="middle" font-size="12" font-weight="bold">data/logs/日期.csv</text><text x="515" y="59" text-anchor="middle" font-size="10" fill="#555">每做一件事加一行</text>
+<line x1="160" y1="45" x2="221" y2="45" stroke="#555" stroke-width="1.5" marker-end="url(#a6)"/>
+<line x1="375" y1="45" x2="436" y2="45" stroke="#555" stroke-width="1.5" marker-end="url(#a6)"/>
+<path d="M515,70 C515,112 300,112 300,74" fill="none" stroke="#1e8f86" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#a6)"/>
+<text x="408" y="122" text-anchor="middle" font-size="10" fill="#1e8f86">下次開啟、第一次載入那天時：照 log 重做一遍（重播）</text>
+</svg>
+</figure>
+
+<ul>
+<li>每做一個會改資料的操作，就把「操作名稱＋操作後的完整病歷卡」附加到 <code>data/logs/&lt;看診日&gt;.csv</code>。操作名稱有 add、cancel、confirm、refill 四種。</li>
+<li>寫完立刻 <code>flush()</code> ＋ <code>os.fsync()</code>：強迫電腦真的寫進硬碟，不是暫存在記憶體。所以踢到插頭也不會漏。</li>
+<li>重播時呼叫的是系統自己的 <code>cancel</code>、<code>refill</code> 等方法，所以五個結構一樣會同步。重播時不會再寫 log，避免越記越多。</li>
+</ul>
+<div class="box note"><b>常見誤解：</b>即存資料<b>不會</b>「時刻上傳到原資料集」。原資料集永遠不改，改的只有 log 檔。<b>原始資料 ＋ log ＝ 現在的狀態。</b></div>
+
+<div class="box warn"><span class="v2">v2 更新</span><b>Demo 前要注意</b>
+<ul>
+<li><b>刪掉 <code>data/logs/</code> 資料夾。</b>log 會被重播，所以彩排時做的取消，報告當天開啟時也會出現。11/26 檢查時裡面有 52 筆練習操作，其中 2016-06-06（預設日期）就有 43 筆。</li>
+<li><b>只開一個瀏覽器分頁。</b>每個分頁是一個獨立的系統，兩個分頁可能產生相同的新掛號編號，又寫進同一個 log 檔。</li>
+</ul></div>
+
+<div class="box say"><b>上台可以這樣說：</b>「我們不直接改原始資料，而是每做一個操作就在 log 檔加一行，並且立刻強制寫入硬碟。程式重開時，照 log 重做一遍就能恢復。這跟資料庫的 write-ahead log 是同一個想法。」</div>
+
+<!-- ============================== 第 7 章 ============================== -->
+<div class="chap">第 7 章　三個效能實驗</div>
+<p>三個實驗回答同一個問題：<b>為什麼要用這些資料結構，而不是全部用陣列就好？</b>每個實驗都拿「我們用的資料結構」和「最直覺的陣列做法」比，看資料量變大時誰比較快、快多少。完整數據和 8 張圖在 <code>docs/效能實驗總結.pdf</code>。</p>
+
+<h3>共同做法</h3>
+<ul>
+<li><b>資料：</b>從原始的 106,982 筆真實資料隨機抽 1,000、10,000、50,000 筆，加上全部，共 4 種大小。沒有用任何生成或放大的假資料。</li>
+<li><b>重複：</b>每種大小，先建好結構（不計時），再把同一個操作重複最多 1,000 次取平均。太慢的方法跑滿 3 秒就停（至少 5 次），實際次數記在 CSV 的 <code>runs</code> 欄。</li>
+<li><b>記錄三個數字：</b>平均比較次數、平均搬移次數、平均耗時（ms）。</li>
+<li><span class="v2">v2 更新</span><b>固定亂數種子：</b>每次抽到的資料都一樣，所以<b>比較次數和搬移次數每次重跑都一樣</b>；但<b>耗時會受電腦狀況影響，每次都會有些不同</b>（第 1 版寫「每次重跑結果一樣」，不精確）。所以主要證據看比較次數和搬移次數，耗時當輔助。</li>
+</ul>
+<p><b>為什麼要 4 種大小？</b>這樣才看得出「趨勢」：資料量變 100 倍時，O(n) 的方法也慢約 100 倍，O(log n) 的方法幾乎不變。這就是複雜度的意義。</p>
+
+<table>
+<tr><th style="width:17%"></th><th style="width:27%">實驗一：搜尋＋插入</th><th style="width:27%">實驗二：Top-K</th><th>實驗三：刪除＋Queue</th></tr>
+<tr><td><b>主角</b></td><td>BST</td><td>Max-Heap</td><td>BST＋Linked List、Linked Queue</td></tr>
+<tr><td><b>對照組</b></td><td>線性搜尋、二分搜尋、排序陣列插入、退化 BST</td><td>sorted() 全部排序、每次重建 Heap</td><td>陣列刪除、陣列 Queue（<code>pop(0)</code>）</td></tr>
+<tr><td><b>全部資料時</b></td><td>搜尋快約 3,000 倍；插入快約 5,500 倍</td><td>K = 10 時快約 8,300 倍</td><td>刪除快約 5,500 倍；出隊快約 50 倍</td></tr>
+</table>
+
+<h3>實驗一：搜尋＋插入（全部 106,982 筆）</h3>
+<table>
+<tr><th>方法</th><th>平均比較次數</th><th>平均搬移</th><th>平均耗時</th></tr>
+<tr><td>線性搜尋（陣列從頭找）</td><td>59,981</td><td>—</td><td>9.24 ms</td></tr>
+<tr><td>二分搜尋（排好序的陣列）</td><td>15.8</td><td>—</td><td>0.0052 ms</td></tr>
+<tr><td><b>BST 搜尋</b></td><td><b>20.7</b></td><td>—</td><td><b>0.0031 ms</b></td></tr>
+<tr><td>退化 BST（照順序插入，只測 1 萬筆）</td><td>4,628</td><td>—</td><td>0.40 ms</td></tr>
+<tr><td>插入：排序陣列</td><td>16.8</td><td>99,613</td><td>16.7 ms</td></tr>
+<tr><td><b>插入：BST</b></td><td><b>21.7</b></td><td><b>0</b></td><td><b>0.003 ms</b></td></tr>
+</table>
+<div class="two">
+<figure><img src="figures/fig1_search_cmp.png" style="max-width:100%"></figure>
+<figure><img src="figures/fig3_insert_moves.png" style="max-width:100%"></figure>
+</div>
+<p><b>結論：</b>二分搜尋「查」得跟 BST 一樣快（左圖紫色和綠色長條幾乎一樣高），但「插入」要搬移近 10 萬次（右圖）。門診系統一直在新增、取消，所以選 BST。退化 BST 的比較次數跟線性搜尋差不多，證明了「先打亂」的重要性。</p>
+<div class="box note"><span class="v2">v2 更新</span><b>為什麼要保留二分搜尋？</b>只放 BST 對線性搜尋，老師很可能問「把陣列排好序用二分搜尋不就好了？」二分搜尋這組就是用來回答這題：搜尋時兩者一樣快，差別在插入和刪除。</div>
+
+<h3>實驗二：Top-K 前 K 名（全部資料，K = 10）</h3>
+<table>
+<tr><th>方法</th><th>平均比較次數</th><th>平均耗時</th></tr>
+<tr><td><b>Heap top_k</b></td><td><b>51</b></td><td><b>0.018 ms</b></td></tr>
+<tr><td>sorted() 全部排序再取前 10</td><td>1,649,354</td><td>152 ms</td></tr>
+<tr><td>每次重建 heap 再取 10 次</td><td>201,521</td><td>184 ms</td></tr>
+</table>
+<p><b>結論：</b>只要前 10 名時，Heap 比全部排序快約 8,300 倍。而且 K = 10 時，不論 n 是 1,000 還是 106,982，Heap 都只比 51～56 次，跟 n 幾乎無關。</p>
+
+<div class="box warn"><span class="v2">v2 更新</span><b>誠實面對的例外（老師很可能問）：</b>資料只有 1,000 筆時，<b>K = 100 和 K = 1,000 都是 sorted() 比較快</b>（第 1 版只寫了 K = 1,000）。
+<table style="margin-bottom:4pt">
+<tr><th>n = 1,000</th><th>Heap top_k</th><th>sorted()</th><th>結果</th></tr>
+<tr><td>K = 10</td><td><b>0.0195 ms</b>／54 次</td><td>0.322 ms／8,677 次</td><td>Heap 快</td></tr>
+<tr><td>K = 100</td><td>0.408 ms／1,218 次</td><td><b>0.309 ms</b>／8,677 次</td><td>sorted() 耗時較短，但比較次數仍是 Heap 少</td></tr>
+<tr><td>K = 1,000</td><td>4.980 ms／14,580 次</td><td><b>0.457 ms</b>／8,677 次</td><td>sorted() 耗時和比較次數都比較好</td></tr>
+</table>
+原因：K 接近 n 時，top_k 幾乎要展開整棵 heap，O(K log K) 已經不比 O(n log n) 小；而且 sorted() 是 C 語言寫的，常數很小。所以 <b>Top-K 適合 K 遠小於 n 的情況</b>，護理站只看前 10 名剛好符合。n ≥ 10,000 之後，每個 K 都是 Heap 最快。</div>
+
+<h3>實驗三：刪除＋佇列（全部資料）</h3>
+<table>
+<tr><th>方法</th><th>平均比較次數</th><th>平均搬移</th><th>平均耗時</th></tr>
+<tr><td>陣列刪除（找到後搬移）</td><td>55,653</td><td>51,245</td><td>17.7 ms</td></tr>
+<tr><td><b>BST 找節點＋Linked List 刪除</b></td><td><b>20.8</b></td><td><b>0</b></td><td><b>0.0032 ms</b></td></tr>
+<tr><td>ArrayQueue 出隊（<code>pop(0)</code>）</td><td>—</td><td>106,482</td><td>0.0126 ms</td></tr>
+<tr><td><b>LinkedQueue 出隊</b></td><td>—</td><td><b>0</b></td><td><b>0.00026 ms</b></td></tr>
+</table>
+<div class="two">
+<figure><img src="figures/fig6_delete_moves.png" style="max-width:100%"></figure>
+<figure><img src="figures/fig8_queue_moves.png" style="max-width:100%"></figure>
+</div>
+
+<div class="box note"><span class="v2">v2 更新</span><b>「搬移次數 0」是什麼意思？</b>
+<ul>
+<li><b>0 不是「沒在運作」，是「刪除時不用搬任何資料」。</b>這就是實驗三要證明的結果：陣列刪一筆要搬 5 萬筆，鏈結刪一筆只改兩個指標，搬 0 筆。圖上綠色那組標的「0」就是這個意思。</li>
+<li><b>LinkedQueue 沒有比較次數，</b>因為佇列不需要找人，永遠從最前面取。每次出隊只做 <code>head = head.next</code> 這類固定的幾步，所以是 O(1)：資料量從 1,000 變到 10 萬，它的成本都一樣（一條平線）。</li>
+<li><b>Queue 只快約 50 倍，刪除卻快約 5,500 倍？</b>因為 <code>pop(0)</code> 的搬移由 C 語言完成，非常快；陣列刪除是 Python 迴圈一格一格搬。所以 Queue 的證據看搬移次數，不看耗時。</li>
+</ul></div>
+
+<div class="box warn"><span class="v2">v2 更新</span><b>實驗三量的範圍：</b>實驗量的是「從名單刪除一筆」（BST 找人＋Linked List 拆節點），<b>不含</b>系統真正取消時的「從 BST 刪除」。我們另外模擬了連 BST 一起刪的版本：比較次數從約 21 次變約 42 次，搬移次數仍是 0，耗時差異小到量不出來。<b>結論不變。</b></div>
+
+<h3><span class="v2">v2 更新</span>測量的限制（被問到時要能回答）</h3>
+<table>
+<tr><th style="width:36%">限制</th><th>說明</th></tr>
+<tr><td>太快的操作接近計時器的最小刻度</td><td>例如 LinkedQueue 0.00026 ms。所以 n = 1,000 時「陣列 Queue 稍快」（0.000246 對 0.000266 ms）不可信</td></tr>
+<tr><td>只跑一輪、只報平均值</td><td>耗時有雜訊。例：n = 50,000 時 sorted() 做的事都一樣，耗時卻是 111／91／77 ms</td></tr>
+<tr><td>對照組有的是 Python 迴圈、有的是 C 實作</td><td>不同實驗的「快幾倍」不能互相比（刪除 5,500 倍、Queue 50 倍）</td></tr>
+<tr><td>排序成本、建堆成本沒算進去</td><td>前提是「結構建一次、查很多次」；實驗二的「重建 Heap」組就是把建堆成本算進去的版本</td></tr>
+<tr><td>慢的方法提早停止</td><td>例：全部資料時 sorted() 只跑 14～20 次，樣本較少</td></tr>
+</table>
+
+<div class="box say"><b>上台可以這樣說：</b>「我們從原始資料抽 1 千、1 萬、5 萬和全部四種大小，每種最多重複 1,000 次取平均。全部資料時，線性搜尋要比 6 萬次，BST 只要 21 次；取前 10 名，全部排序要比 160 萬次，Heap 只要 51 次；刪除時，陣列平均要搬 5 萬個元素，Linked List 一個都不用搬。耗時會受電腦影響，所以我們主要看比較次數和搬移次數。」</div>
+
+<!-- ============================== 第 8 章 ============================== -->
+<div class="chap">第 8 章　資料夾地圖</div>
+<table>
+<tr><th style="width:36%">檔案</th><th>一句話說明</th></tr>
+<tr><td colspan="2"><b>data/　資料</b></td></tr>
+<tr><td><code>healthcare_noshows.csv</code></td><td>原始資料，106,982 筆，所有程式都只讀不改</td></tr>
+<tr><td><code>logs/日期.csv</code></td><td>即存 log，網頁上做的操作記在這裡（Demo 前刪掉）</td></tr>
+<tr><td colspan="2"><b>core/　核心：資料結構和系統（不用任何現成結構，全部自己寫）</b></td></tr>
+<tr><td><code>record.py</code></td><td>病歷卡 Record、讀檔清理、風險計分、燈號、校正表</td></tr>
+<tr><td><code>array_store.py</code></td><td>陣列：線性搜尋、二分搜尋、搬移刪除（對照組）</td></tr>
+<tr><td><code>bst.py</code></td><td>BST：用掛號編號查詢</td></tr>
+<tr><td><code>patient_index.py</code></td><td>PatientBST：用病患編號查他所有的預約</td></tr>
+<tr><td><code>linked_list.py</code></td><td>雙向鏈結串列：當日名單、O(1) 刪除</td></tr>
+<tr><td><code>max_heap.py</code></td><td>最大堆積：高風險前 K 名</td></tr>
+<tr><td><code>queue_ll.py</code></td><td>佇列：鏈結版（候補用）和陣列版（對照組）、抽候補病人</td></tr>
+<tr><td><code>booking.py</code></td><td>新增預約：產生新編號、算等待天數和風險</td></tr>
+<tr><td><code>system.py</code></td><td>總管 AppointmentSystem：把上面全部整合起來，加上 log</td></tr>
+<tr><td colspan="2"><b>app/　網頁</b></td></tr>
+<tr><td><code>Home.py</code></td><td>首頁：選日期、選區域、總覽、風險驗證</td></tr>
+<tr><td><code>common.py</code></td><td>各頁共用：把系統存進 session_state、深色樣式、數字卡片、技術面板、樹狀圖<span class="v2" style="margin-left:4pt">v2 更新</span></td></tr>
+<tr><td><code>pages/1～5</code></td><td>預約查詢、風險關懷名單、候補與超額預約、新增預約、效能分析</td></tr>
+<tr><td colspan="2"><b>experiments/　效能實驗</b></td></tr>
+<tr><td><code>common.py</code></td><td>抽樣、計時、寫 CSV 的共用工具</td></tr>
+<tr><td><code>exp1_search.py</code>／<code>exp2_topk.py</code>／<code>exp3_delete.py</code></td><td>三個實驗</td></tr>
+<tr><td><code>run_all.py</code></td><td>一次跑完三個實驗（約 5 分鐘）</td></tr>
+<tr><td><code>results_exp1～3.csv</code></td><td>實驗結果，效能分析頁讀這三個檔畫圖</td></tr>
+<tr><td colspan="2"><b>tests/　自動測試（共 69 個，全部通過）</b></td></tr>
+<tr><td><code>test_core.py</code></td><td>每個資料結構自己對不對</td></tr>
+<tr><td><code>test_booking.py</code></td><td>病患索引、新增預約</td></tr>
+<tr><td><code>test_system.py</code></td><td>整合情境：取消、遞補、確認、新增、連續 50 次、log 重播</td></tr>
+<tr><td><code>test_experiments.py</code>／<code>test_app.py</code></td><td>實驗用小資料跑得動、每個網頁打得開</td></tr>
+<tr><td colspan="2"><b>docs/　文件</b></td></tr>
+<tr><td><code>作品理解手冊_v2.pdf</code></td><td>就是這份</td></tr>
+<tr><td><code>效能實驗總結.pdf</code></td><td>三個實驗的完整數據、8 張長條圖、討論紀錄<span class="v2" style="margin-left:4pt">v2 更新</span></td></tr>
+<tr><td><code>plan.pdf</code>、<code>方案評估_三版.pdf</code></td><td>11/19～11/20 的規劃與方案（進度部分已過時）</td></tr>
+<tr><td colspan="2"><b>其他</b><span class="v2" style="margin-left:4pt">v2 更新</span></td></tr>
+<tr><td><code>.streamlit/config.toml</code></td><td>網頁深色主題的顏色設定</td></tr>
+<tr><td><code>CURRENT_STATE.md</code>／<code>ISSUES.md</code></td><td>11/26 的現況盤點／發現的問題與決定紀錄</td></tr>
+<tr><td><code>PRESENTATION_PLAN.md</code>／<code>UI_REDESIGN_PLAN.md</code>／<code>PROJECT_MAP.md</code></td><td>簡報計畫／網頁改版計畫／專案地圖</td></tr>
+<tr><td><code>demo_core.py</code></td><td>不開網頁、用文字示範各結構</td></tr>
+<tr><td><code>README.md</code>／<code>CLAUDE.md</code></td><td>專案說明／給 Claude 的規則</td></tr>
+</table>
+
+<h3>常用指令（都要在 noshow_system 資料夾執行）</h3>
+<table class="cmd">
+<tr><td>streamlit run app/Home.py</td><td>開網頁</td></tr>
+<tr><td>python -m pytest tests -q</td><td>跑全部測試</td></tr>
+<tr><td>python -m experiments.run_all</td><td>重跑三個實驗</td></tr>
+<tr><td>python demo_core.py</td><td>文字版示範</td></tr>
+</table>
+
+<!-- ============================== 第 9 章 ============================== -->
+<div class="chap">第 9 章　自我檢查題</div>
+<p>先自己回答，最好講出聲音，再翻到下一頁對答案。答不出來的，回去看對應的章節。</p>
+<ol class="qa">
+<li>這個作品的「兩半」分別是什麼？各自想證明什麼？（第 1 章）</li>
+<li>一位 70 歲、等了 3 天、從沒爽約過的病人，風險幾分？什麼燈號？（第 2 章）</li>
+<li>為什麼收到簡訊的人反而比較常不來？（第 2 章）</li>
+<li>BST 的規則是什麼？為什麼插入前要先打亂？（第 3 章 1）</li>
+<li>Linked List 刪除是 O(1)，前提是什麼？我們怎麼滿足這個前提？（第 3 章 3、第 4 章）</li>
+<li>Heap 用陣列存，位置 3 的小孩在哪兩格？爸爸在哪一格？（第 3 章 4）</li>
+<li>取消預約時，為什麼要先刪 Linked List、再刪 BST？（第 4 章）</li>
+<li>電訪確認某人會來，為什麼首頁表格的分數也會跟著變？（第 4 章）</li>
+<li>即存 log 會修改原始 CSV 嗎？Demo 前要做什麼？（第 6 章）</li>
+<li>效能實驗用的資料是怎麼來的？為什麼要 4 種大小？（第 7 章）</li>
+<li>什麼情況下 sorted() 會比 Heap 的 top_k 快？為什麼？（第 7 章）</li>
+<li>二分搜尋查得跟 BST 一樣快，為什麼我們還是選 BST？（第 7 章）</li>
+<li><span class="v2">新題</span>實驗三裡，BST＋Linked List 的搬移次數是 0，那它跟陣列比的是什麼？（第 7 章）</li>
+<li><span class="v2">新題</span>LinkedQueue 沒有比較次數、耗時又只有 0.00026 ms，它出隊時到底做了什麼？（第 3 章 5、第 7 章）</li>
+<li><span class="v2">新題</span>系統取消預約時會從 BST 刪除，實驗三卻沒有。這會讓結論不成立嗎？（第 7 章）</li>
+<li><span class="v2">新題</span>為什麼主要看比較次數和搬移次數，而不是耗時？（第 7 章）</li>
+</ol>
+
+<div class="chap">答案</div>
+<ol class="qa">
+<li>上半是功能（Streamlit 網頁系統），證明資料結構能解決實際問題；下半是效能實驗，用數字證明選對結構會快很多。</li>
+<li>等待 1～7 天 → 30；爽約 0 次 → 0；60 歲以上 → 0。合計 30 分，綠燈。</li>
+<li>干擾因素：簡訊多半發給等比較久的人，真正讓人不來的是等待天數，不是簡訊。</li>
+<li>左邊比自己小、右邊比自己大。照順序插入會讓樹退化成一條直線，搜尋變成 O(n)；打亂後樹高約 42，搜尋約 21 次。</li>
+<li>前提是已經拿到那個節點。BST 的每個節點存著它在串列裡的位置（<code>ll_node</code>），BST 找到人就能直接刪。</li>
+<li>小孩在 2×3+1 = 7 和 2×3+2 = 8；爸爸在 (3−1)//2 = 1。</li>
+<li>串列節點的位置存在 BST 節點裡。先刪 BST 就拿不到這個位置，只能從頭找，O(1) 會變成 O(n)。</li>
+<li>所有結構指向的是同一張病歷卡（同一個 Record 物件），Heap 改了分數，其他地方看到的就是同一張卡。</li>
+<li>不會，只會在 <code>data/logs/</code> 附加紀錄。Demo 前要刪掉 <code>data/logs/</code>，否則彩排的操作會被重播；而且 Demo 時只開一個瀏覽器分頁。</li>
+<li>從原始 106,982 筆真實資料隨機抽 1k、10k、50k 和全部。多種大小才看得出 O(n) 隨資料量直線上升、O(log n) 幾乎不變。</li>
+<li>K 接近 n 時。n = 1,000 時，K = 100 和 K = 1,000 都是 sorted() 耗時較短。這時 top_k 幾乎要展開整棵 heap，而 sorted() 是 C 實作、常數很小。所以 Top-K 適合 K 遠小於 n。</li>
+<li>因為插入不一樣：排序陣列插入要搬移約 10 萬次（16.7 ms），BST 不用搬（0.003 ms）。門診系統一直在新增、取消，所以選 BST。</li>
+<li>比的就是「0 對 5 萬」：陣列刪一筆要把後面平均 5 萬筆往前搬，Linked List 只改前後兩個指標、搬 0 筆。0 代表刪除不用搬資料，這正是鏈結結構的優點。</li>
+<li>只把 head 指標移到下一個節點（<code>head = head.next</code>），再把人數減 1。不需要找人，所以沒有比較次數；步驟固定、跟資料量無關，所以是 O(1)。</li>
+<li>不會。實驗比的是「從名單刪除」，BST 只是找人的工具。連 BST 一起刪的話，比較次數從約 21 次變約 42 次，搬移仍是 0，耗時差異量不出來；陣列還是要比 5 萬次、搬 5 萬次。</li>
+<li>比較次數和搬移次數只跟演算法有關，每次重跑都一樣；耗時會受電腦狀況、Python 或 C 實作影響，每次都會有些不同。</li>
+</ol>
+<div class="box lead" style="margin-top:12pt">讀到這裡，你已經看過整個作品了。下一步：挑一個你最不確定的結構，不看手冊，在白紙上畫出來，講給別人聽，讓對方追問你。</div>
+
+</body>
+</html>

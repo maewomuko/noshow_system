@@ -1,0 +1,5 @@
+action,appointment_id,patient_id,age,gender,wait_days,scheduled_day,appointment_day,neighbourhood,sms,chronic,showed_up,past_noshow,risk
+add,5790619,3456789,100,F,1,2016-05-29,2016-05-30,,True,False,,0,30.0
+refill,5790614,141755322598538,31,F,0,2016-05-30,2016-05-30,ITARARÉ,False,False,,0,20.0
+refill,5790615,911639933636,56,M,0,2016-05-30,2016-05-30,PARQUE MOSCOSO,False,True,,0,10.0
+add,5790620,67895123,20,F,27,2016-05-03,2016-05-30,,False,False,,0,65.0
