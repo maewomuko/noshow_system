@@ -13,7 +13,7 @@ import altair as alt  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from common import (ACCENT, LEVEL_COLOR, MUTED, ROOT, TEXT, md_inline, section, setup_page, show,  # noqa: E402
+from common import (ACCENT, CARD, LEVEL_COLOR, LINE, MUTED, ROOT, TEXT, md_inline, section, setup_page, show,  # noqa: E402
                     tech_panel)
 
 setup_page("效能分析", "📈")
@@ -57,7 +57,10 @@ BAR_SIZE = 16             # 每根資料柱的寬度
 BAR_STEP = 22             # 每根資料柱佔的位置 → 相鄰兩根之間固定空 BAR_STEP − BAR_SIZE = 6 像素
 GROUP_GAP = 12            # 不同資料量 n 的兩組之間再多空 12 像素（組間距 = 6 + 12 = 18 像素）
 AXIS_LEFT_WIDTH = 90      # 左側軸固定寬度（含刻度字與軸標題），不管標籤是「1」還是「106,982」
-AXIS_BOTTOM_HEIGHT = 50   # 底部軸固定高度
+AXIS_BOTTOM_HEIGHT = 24   # 底部軸固定高度（只算刻度字；軸標題緊接在下面，不留大空白）
+CONCAT_GAP = 40           # 圖與圖之間固定的間隔（實驗二左右排、實驗一三的格狀排版都用這個）
+ZERO_BOX_WIDTH = 170      # 實驗二「全部為 0」說明框的寬度（高度同 CHART_HEIGHT）
+ZERO_BOX_SMALL = (220, 110)  # 實驗一、三「全部為 0」小說明框的 (寬, 高)
 AXIS_LABEL_SIZE = 12      # 刻度字大小
 AXIS_TITLE_SIZE = 13      # 軸標題字大小
 
@@ -74,28 +77,52 @@ def _bottom_axis(**kw):
                     titleFontSize=AXIS_TITLE_SIZE, titlePadding=10, **kw)
 
 
-def _legend(df):
-    """圖例（HTML），一個測項的幾張圖共用。"""
-    show('<div class="ns-bar-legend">' + "".join(
-        f'<span><span style="color:{COLOR[m]}">■</span> {LABEL[m]}</span>'
-        for m in df["method"].unique()) + "</div>")
-
-
 def metric_split(left, right):
-    """實驗一、三用：頁面分左右兩區，各放一個測項；每區三張橫條圖由上往下排。
+    """實驗一、三用：左右兩區，各放一個測項；每區由上往下：小標題＋圖例、三張橫條圖。
 
-    left、right = (df, 小標題, hint)。每個指標一列 st.columns(2)，左右同一指標一定在同一高度。
+    left、right = (df, 小標題, hint)。
+    整個區塊合成「一張」Altair 格狀圖（2 欄）：由圖表引擎排版，左右之間、上下之間都固定空
+    CONCAT_GAP 像素，不會像 st.columns 那樣圖比欄寬時互相蓋到；align="each" 讓同一列（同一指標）
+    左右一定在同一高度，同一欄的圖左邊對齊。
     """
     sides = (left, right)
-    for col, (df, subtitle, _) in zip(st.columns(2, gap="large"), sides):
-        with col:
-            show(f'<div style="font-size:1.05rem;font-weight:700;margin:.8rem 0 .1rem">{subtitle}</div>')
-            _legend(df)
-    # 每張圖的長度 = 自己的資料柱數 × BAR_STEP，所以柱子少的一邊圖比較短，但間距和柱寬完全一樣
+    cells = [_title_cell(df, subtitle) for df, subtitle, _ in sides]
+    notes = []
     for metric in METRICS:
-        for col, (df, _, hint) in zip(st.columns(2, gap="large"), sides):
-            with col:
-                hbar_chart(df, f"{metric}　★ 關鍵" if metric == hint else metric, metric)
+        for df, subtitle, hint in sides:
+            chart, zero = hbar_chart(df, f"{metric}　★ 關鍵" if metric == hint else metric, metric)
+            cells.append(chart)
+            if zero:
+                notes.append(f"{subtitle}・{metric}：{'、'.join(zero)} 為 0（圖上標「0」的位置）")
+    grid = (alt.concat(*cells, columns=2, spacing=CONCAT_GAP, align="each")
+            .resolve_scale(x="independent", y="independent", color="independent")
+            .configure_view(stroke=None))                  # 每組不畫外框
+    st.altair_chart(grid, width="content")
+    for note in notes:
+        st.caption(note)
+
+
+def _text_width(s, size):
+    """估計文字寬度（像素）：中文字約 1 個字級寬，英數約 0.6 個字級寬。"""
+    return sum(size if ord(c) > 255 else size * 0.6 for c in s)
+
+
+def _title_cell(df, subtitle):
+    """格狀圖最上面一列：測項小標題＋圖例（色塊＋方法名稱），畫成 Altair 圖才能和下面的圖對齊。"""
+    rows, x = [], 0
+    for m in df["method"].unique():
+        rows.append({"x": x, "label": LABEL[m], "color": COLOR[m]})
+        x += 14 + _text_width(LABEL[m], AXIS_LABEL_SIZE) + 22   # 色塊＋文字＋項目間距
+    legend = pd.DataFrame(rows)
+    head = alt.Chart(pd.DataFrame({"_": [0]})).mark_text(
+        text=subtitle, fontSize=17, fontWeight="bold", color=TEXT, align="left", baseline="top").encode(
+        x=alt.value(0), y=alt.value(0))
+    squares = alt.Chart(legend).mark_square(size=110, opacity=1).encode(
+        x=alt.X("x:Q", scale=None, axis=None), y=alt.value(40), color=alt.Color("color:N", scale=None))
+    labels = alt.Chart(legend).mark_text(align="left", fontSize=AXIS_LABEL_SIZE, color=TEXT).encode(
+        x=alt.X("x:Q", scale=None, axis=None), y=alt.value(40), text="label:N",
+        xOffset=alt.value(12))
+    return alt.layer(head, squares, labels).properties(width=HBAR_WIDTH, height=52)
 
 
 def _header(title, orient):
@@ -125,10 +152,12 @@ def hbar_chart(df, title, metric):
 
     用 facet 分組、各組的方法軸獨立 → 某個 n 沒測的方法（例如退化 BST 只測到 1 萬筆）不會留空位。
     值為 0 的方法在底線旁標「0」。
+    只組出圖、不直接顯示：回傳 (圖, 值為 0 的方法)，由 metric_split 排進格狀圖。
+    所有方法都是 0 時（例如 Queue 的比較次數）回傳小的「全部為 0」說明框。
     """
-    d = _prepare(df, metric)
+    d = _prepare(df, metric, card=False)
     if d is None:
-        return
+        return _zero_box(title, metric, *ZERO_BOX_SMALL), []
     zero = sorted(d.loc[d["val"] <= 0, "方法"].unique())
     method_labels = [LABEL[m] for m in df["method"].unique()]
     d["資料量"] = d["n"].map(lambda x: f"{int(x):,}")
@@ -151,11 +180,8 @@ def hbar_chart(df, title, metric):
              .facet(row=alt.Row("資料量:O", sort=n_order, header=_header("資料量 n", "left")),
                     spacing=GROUP_GAP)
              .resolve_scale(y="independent")
-             .properties(title=title)
-             .configure_view(stroke=None))                 # 每組不畫外框
-    st.altair_chart(chart, width="content")
-    if zero:
-        st.caption(f"{'、'.join(zero)} 為 0（圖上標「0」的位置）。")
+             .properties(title=title))
+    return chart, zero
 
 
 def metric_row(df, subtitle, hint=None):
@@ -167,21 +193,37 @@ def metric_row(df, subtitle, hint=None):
     methods = list(df["method"].unique())
     show('<div class="ns-bar-legend">' + "".join(
         f'<span><span style="color:{COLOR[m]}">■</span> {LABEL[m]}</span>' for m in methods) + "</div>")
-    for col, metric in zip(st.columns(3), METRICS):
-        with col:
-            title = f"{metric}　★ 關鍵" if metric == hint else metric
-            if CHART_STYLE == "bar":
-                bar_chart(df, title, metric)
-            else:
-                _line_chart(df, title, metric)
+    if CHART_STYLE != "bar":
+        for col, metric in zip(st.columns(3), METRICS):
+            with col:
+                _line_chart(df, f"{metric}　★ 關鍵" if metric == hint else metric, metric)
+        return
+
+    # 三張直條圖合成「一張」Altair 圖左右排（hconcat）：由圖表引擎自己排版，
+    # 圖與圖之間固定空 CONCAT_GAP 像素，不會像 st.columns 那樣圖比欄寬時互相蓋到
+    charts, notes = [], []
+    for metric in METRICS:
+        title = f"{metric}　★ 關鍵" if metric == hint else metric
+        chart, zero = bar_chart(df, title, metric)
+        charts.append(chart)
+        if zero:
+            notes.append(f"{metric}：{'、'.join(zero)} 為 0（圖上標「0」的位置）")
+    combo = (alt.hconcat(*charts, spacing=CONCAT_GAP)
+             .resolve_scale(y="independent")
+             .configure_view(stroke=None))                 # 每組不畫外框
+    st.altair_chart(combo, width="content")
+    for note in notes:
+        st.caption(note)
 
 
-def _prepare(df, metric):
-    """共用前處理；所有方法都是 0 時顯示說明卡片並回傳 None。"""
+def _prepare(df, metric, card=True):
+    """共用前處理；所有方法都是 0 時回傳 None（card=True 時另外顯示 HTML 說明卡片）。"""
     d = df.copy()
     d["方法"] = d["method"].map(LABEL)
     d["val"] = d[METRICS[metric]]
     if (d["val"] <= 0).all():
+        if not card:
+            return None
         what = metric.replace("平均", "").replace("次數", "")
         show(f'<div class="ns-kpi" style="--accent:{MUTED};margin-top:2rem"><div class="ns-kpi-label">'
              f'{metric}</div><div class="ns-kpi-value">全部為 0</div><div class="ns-kpi-sub">'
@@ -204,10 +246,12 @@ def bar_chart(df, title, metric):
     """直條圖（實驗二）：每個資料量 n 一組（由左往右 1,000 → 全部），組內每個方法一根。
 
     和橫條圖同一套規格：柱寬 BAR_SIZE、相鄰間距、組間距都是固定像素。值為 0 的方法標「0」。
+    只組出圖、不直接顯示：回傳 (圖, 值為 0 的方法)，由 metric_row 把三張圖合在一起。
+    所有方法都是 0 時回傳同高度的「全部為 0」說明框，佔位置但不畫柱子。
     """
-    d = _prepare(df, metric)
+    d = _prepare(df, metric, card=False)
     if d is None:
-        return
+        return _zero_box(title, metric), []
     zero = sorted(d.loc[d["val"] <= 0, "方法"].unique())
     method_labels = [LABEL[m] for m in df["method"].unique()]
     d["資料量"] = d["n"].map(lambda x: f"{int(x):,}")
@@ -230,11 +274,28 @@ def bar_chart(df, title, metric):
              .facet(column=alt.Column("資料量:O", sort=n_order, header=_header("資料量 n", "bottom")),
                     spacing=GROUP_GAP)
              .resolve_scale(x="independent")
-             .properties(title=title)
-             .configure_view(stroke=None))                 # 每組不畫外框
-    st.altair_chart(chart, width="content")
-    if zero:
-        st.caption(f"{'、'.join(zero)} 為 0（圖上標「0」的位置）。")
+             .properties(title=title))
+    return chart, zero
+
+
+def _zero_box(title, metric, width=ZERO_BOX_WIDTH, height=CHART_HEIGHT):
+    """「全部為 0」說明框：畫成 Altair 圖，才能和其他圖一起排、間距一致。
+
+    實驗二：跟直條圖同高（預設值）；實驗一、三：用 ZERO_BOX_SMALL 的小尺寸，
+    同一列的高度由旁邊那張圖決定，列與列之間仍固定 CONCAT_GAP。
+    """
+    what = metric.replace("平均", "").replace("次數", "")
+    w, h = width, height
+    cx, cy = w / 2, h / 2
+    base = alt.Chart(pd.DataFrame({"_": [0]}))
+    box = base.mark_rect(fill=CARD, stroke=LINE, cornerRadius=8).encode(
+        x=alt.value(0), x2=alt.value(w), y=alt.value(0), y2=alt.value(h))
+    big = base.mark_text(text="全部為 0", fontSize=20, fontWeight="bold", color=TEXT).encode(
+        x=alt.value(cx), y=alt.value(cy - 14))
+    sub = base.mark_text(text=["這個操作的每個方法", f"都不需要{what}"], fontSize=12, color=MUTED,
+                         lineHeight=18).encode(x=alt.value(cx), y=alt.value(cy + 18))
+    return alt.layer(box, big, sub).properties(width=w, height=h,
+                                                title=alt.TitleParams(title, anchor="start"))
 
 
 def _line_chart(df, title, metric):
