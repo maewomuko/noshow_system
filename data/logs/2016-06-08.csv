@@ -1,2 +1,0 @@
-action,appointment_id,patient_id,age,gender,wait_days,scheduled_day,appointment_day,neighbourhood,sms,chronic,showed_up,past_noshow,risk
-add,5790631,4448345555999,15,F,18,2016-05-21,2016-06-08,,False,False,,2,94.0
