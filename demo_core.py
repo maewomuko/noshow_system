@@ -70,7 +70,8 @@ def main():
     print("\n== 候補佇列 ==")
     q = pick_waitlist(records, day=WAIT_DAY, exclude_day=DAY, n=3, seed=1)
     print(f"  候補 {len(q)} 人，下一位 ID {q.peek().appointment_id}")
-    print("\n（整合 AppointmentSystem 屬於任務 7，尚未實作）")
+    print("\n（以上是各結構單獨示範；整合後的系統見 core/system.py 的 AppointmentSystem，"
+          "網頁版請執行 streamlit run app/Home.py）")
 
 
 if __name__ == "__main__":

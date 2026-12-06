@@ -26,7 +26,7 @@ FILES = {1: "results_exp1.csv", 2: "results_exp2.csv", 3: "results_exp3.csv"}
 data = {i: pd.read_csv(EXP_DIR / f) for i, f in FILES.items() if (EXP_DIR / f).exists()}
 
 if len(data) < 3:
-    st.warning("還沒有完整的實驗結果。請在 noshow_system 資料夾執行："
+    st.warning("還沒有完整的實驗結果。請在專案資料夾（README.md 所在的資料夾）執行："
                "`python -m experiments.run_all`（約需數分鐘），再重新整理這一頁。")
     if not data:
         st.stop()
